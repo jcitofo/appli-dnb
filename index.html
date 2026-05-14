@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNB J-45 | Entraînement Copie Papier</title>
+    <style>
+        :root {
+            --dnb-blue: #2c3e50;
+            --dnb-accent: #e67e22;
+            --paper-bg: #fdfaf6;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #f0f2f5;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+        }
+
+        /* Header avec compte à rebours */
+        .j45-header {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .app-box {
+            background: var(--paper-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid #dcdde1;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            background: var(--dnb-blue);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timer-val {
+            font-size: 2.5rem;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .text-container {
+            padding: 40px;
+            min-height: 250px;
+            font-size: 1.4rem;
+            line-height: 1.8;
+            border-bottom: 1px solid #eee;
+            user-select: none;
+        }
+
+        .metadata {
+            padding: 15px 40px;
+            background: #f9f9f9;
+            font-style: italic;
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+
+        .action-zone {
+            padding: 30px;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-new { background: var(--dnb-accent); color: white; }
+        .btn-finish { background: #27ae60; color: white; display: none; }
+
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* Checklist de fin */
+        .checklist {
+            display: none;
+            padding: 30px;
+            background: #ecf0f1;
+            border-top: 2px solid var(--dnb-blue);
+        }
+
+        .checklist h3 { margin-top: 0; color: var(--dnb-blue); }
+        .checklist ul { list-style: none; padding: 0; text-align: left; }
+        .checklist li { margin: 10px 0; padding-left: 30px; position: relative; }
+        .checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--dnb-blue); font-weight: bold; }
+
+        .warning { color: #e74c3c; animation: flash 1s infinite; }
+        @keyframes flash { 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="j45-header" id="j45">Objectif Brevet : J-45</div>
+
+    <div class="app-box">
+        <div class="timer-bar">
+            <span>CHRONO COPIE (10 MIN MAX)</span>
+            <div id="timer" class="timer-val">10:00</div>
+        </div>
+
+        <div id="textDisplay" class="text-container">
+            Préparez votre feuille et votre stylo, puis cliquez sur "Commencer".
+        </div>
+
+        <div id="metaDisplay" class="metadata">Sélectionnez un texte pour débuter l'exercice.</div>
+
+        <div class="action-zone">
+            <button class="btn-new" onclick="newExercise()">Commencer l'exercice</button>
+            <button id="finishBtn" class="btn-finish" onclick="finishExercise()">J'ai terminé !</button>
+        </div>
+
+        <div id="checklist" class="checklist">
+            <h3>🎯 Auto-Correction Immédiate :</h3>
+            <ul>
+                <li>Ai-je respecté tous les alinéas et retours à la ligne ?</li>
+                <li>Toutes les majuscules sont-elles présentes (noms propres, début de phrases) ?</li>
+                <li>Mon écriture est-elle lisible pour quelqu'un qui ne me connaît pas ?</li>
+                <li>Ai-je bien recopié les mots difficiles sans changer une lettre ?</li>
+                <li>Reste-t-il du temps ? Si oui, relis chaque mot de droite à gauche pour traquer les fautes d'inattention.</li>
+            </ul>
+            <p><small>Clique sur "Commencer" pour un nouveau texte.</small></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const database = [
+        {
+            t: "La mer était calme, d'un bleu si profond qu'il semblait presque noir sous les rayons verticaux du soleil. Au loin, une voile blanche, minuscule point sur l'immensité liquide, paraissait immobile. C'était un de ces moments où le temps suspend son vol, où l'homme se sent à la fois minuscule et en parfaite harmonie avec les éléments.",
+            s: "Roman - La Nature et l'Homme"
+        },
+        {
+            t: "Le théâtre n'est pas le pays du réel : il y a des arbres de carton, des palais de toile, un ciel de haillons, des diamants de verre, du rouge sur les joues, un soleil qui sort de dessous la terre. C'est le pays du vrai : il y a des cœurs humains sur la scène, des cœurs humains dans la coulisse, des cœurs humains dans la salle.",
+            s: "Victor Hugo - Le Théâtre (Argumentation)"
+        },
+        {
+            t: "Rien n'était plus beau, plus leste, plus brillant, plus ordonné que les deux armées. Les trompettes, les fifres, les hautbois, les tambours, les canons, formaient une harmonie telle qu'il n'y en eut jamais en enfer. Les canons renversèrent d'abord à peu près six mille hommes de chaque côté.",
+            s: "Voltaire, Candide - La Guerre (Ironie)"
+        },
+        {
+            t: "L'enfance est une terre étrangère dont nous sommes les exilés. On y retourne parfois le temps d'un rêve ou d'une odeur retrouvée, mais la frontière est close. Ce que nous cherchons dans nos souvenirs, ce n'est pas la vérité des faits, c'est la ferveur des sentiments qui nous animaient alors que tout était encore possible.",
+            s: "Thème : L'Autobiographie"
+        },
+        {
+            t: "La ville s'éveille dans un fracas de ferraille et de cris. Les automobiles crachent leur fumée grise sur les façades délavées par les pluies d'hiver. Pourtant, au milieu de ce chaos de béton, un vieil homme sourit en regardant un moineau s'abreuver dans une flaque d'eau. La poésie survit là où on ne l'attend plus.",
+            s: "La Ville dans la Littérature"
+        },
+        {
+            t: "Celui qui ne lit pas ne possède aucun avantage sur celui qui ne sait pas lire. Les livres sont des fenêtres ouvertes sur des mondes que nous ne pourrons jamais visiter, des conversations avec des esprits disparus depuis des siècles. Chaque page tournée est une arme de plus contre l'ignorance et la peur.",
+            s: "Plaidoyer pour la lecture"
+        }
+    ];
+
+    let timerInterval;
+    let timeLeft = 600;
+
+    function newExercise() {
+        // Reset Interface
+        clearInterval(timerInterval);
+        timeLeft = 600;
+        document.getElementById('checklist').style.display = 'none';
+        document.getElementById('finishBtn').style.display = 'inline-block';
+        document.getElementById('timer').classList.remove('warning');
+        
+        // Pick random text
+        const random = database[Math.floor(Math.random() * database.database.length) || 0]; 
+        // Note: correction pour l'index aléatoire
+        const item = database[Math.floor(Math.random() * database.length)];
+        
+        document.getElementById('textDisplay').textContent = item.t;
+        document.getElementById('metaDisplay').textContent = "Source : " + item.s;
+        
+        startTimer();
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 60) document.getElementById('timer').classList.add('warning');
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                finishExercise();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(timeLeft / 60);
+        const s = timeLeft % 60;
+        document.getElementById('timer').textContent = `${m}:${s < 10 ? '0'+s : s}`;
+    }
+
+    function finishExercise() {
+        clearInterval(timerInterval);
+        document.getElementById('finishBtn').style.display = 'none';
+        document.getElementById('checklist').style.display = 'block';
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+</script>
+
+</body>
+</html>
